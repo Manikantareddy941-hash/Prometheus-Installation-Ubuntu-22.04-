@@ -1,0 +1,58 @@
+✅ One-shot command flow 
+# Create user
+sudo useradd --system --no-create-home --shell /bin/false prometheus
+
+# Create directories
+sudo mkdir -p /etc/prometheus /data
+
+# Download
+cd /tmp
+wget https://github.com/prometheus/prometheus/releases/download/v2.45.0/prometheus-2.45.0.linux-amd64.tar.gz
+
+# Extract
+tar -xvf prometheus-2.45.0.linux-amd64.tar.gz
+
+# Move binaries
+sudo mv prometheus-2.45.0.linux-amd64/prometheus /usr/local/bin/
+sudo mv prometheus-2.45.0.linux-amd64/promtool /usr/local/bin/
+
+# Move config
+sudo mv prometheus-2.45.0.linux-amd64/prometheus.yml /etc/prometheus/
+
+# Permissions
+sudo chown -R prometheus:prometheus /etc/prometheus /data
+
+# Cleanup
+rm -rf prometheus*
+
+Create service
+sudo nano /etc/systemd/system/prometheus.service
+
+
+Paste:
+
+[Unit]
+Description=Prometheus
+After=network.target
+
+[Service]
+User=prometheus
+ExecStart=/usr/local/bin/prometheus \
+--config.file=/etc/prometheus/prometheus.yml \
+--storage.tsdb.path=/data
+
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+
+Start Prometheus
+sudo systemctl daemon-reexec
+sudo systemctl enable prometheus
+sudo systemctl start prometheus
+sudo systemctl status prometheus
+
+
+Access:
+
+http://<EC2-IP>:9090
